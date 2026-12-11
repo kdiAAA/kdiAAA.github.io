@@ -972,3 +972,45 @@ span.highlight {
     padding: 20px 18px;
   }
 }
+
+/* Square grid paper behind everything, in the bio-link blue, drifting slowly.
+   It lives on a fixed layer moved by transform so the motion stays smooth. */
+body {
+  background: var(--bg-color);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(47, 127, 193, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(47, 127, 193, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  /* Whole-pixel steps: a 1px line at a fractional offset smears over two pixels
+     and looks like it is pulsing thicker and thinner */
+  animation: grid-drift 3s steps(24) infinite;
+  will-change: transform;
+}
+
+@keyframes grid-drift {
+  to { transform: translate(24px, 24px); }
+}
+
+/* On 2x screens half a CSS pixel is one device pixel, so the steps can be finer */
+@media (min-resolution: 2dppx) {
+  body::before { animation-timing-function: steps(48); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+
+/* Lift each card off the grid */
+.intro-card,
+.paper-card,
+.resume-column .resume-list {
+  box-shadow: var(--card-glow);
+}
