@@ -376,5 +376,41 @@
         </td>
       </tr>
     </tbody></table>
+    <canvas id="grid-bg" aria-hidden="true"></canvas>
+    <script>
+      (function () {
+        var canvas = document.getElementById('grid-bg');
+        var ctx = canvas.getContext('2d');
+        var CELL = 24, SPEED = 8 / 1000; // 24px squares drifting 8px per second
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var w, h, dpr;
+
+        function resize() {
+          dpr = window.devicePixelRatio || 1;
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = 'rgba(47, 127, 193, 0.14)';
+        }
+
+        function draw(t) {
+          if ((window.devicePixelRatio || 1) !== dpr) resize(); // moved to another screen
+          var off = still ? 0 : (t * SPEED) % CELL;
+          ctx.clearRect(0, 0, w, h);
+          for (var x = off - CELL; x < w; x += CELL) ctx.fillRect(x, 0, 1, h);
+          for (var y = off - CELL; y < h; y += CELL) ctx.fillRect(0, y, w, 1);
+          if (!still) requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', function () {
+          resize();
+          if (still) draw(0);
+        });
+        resize();
+        requestAnimationFrame(draw);
+      })();
+    </script>
   </body>
 </html>
